@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        IMAGE_NAME = 'spring-jenkins-image'
+        CONTAINER_NAME = 'spring-jenkins'
+    }
+
     stages {
         stage('Build') {
             steps {
@@ -16,6 +21,25 @@ pipeline {
                 always {
                     junit 'build/test-results/test/*.xml'
                 }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t $IMAGE_NAME:build-$BUILD_NUMBER .'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh 'docker rm -f $CONTAINER_NAME || true'
+                sh 'docker run -d --name $CONTAINER_NAME -p 8081:8080 $IMAGE_NAME:build-$BUILD_NUMBER'
+            }
+        }
+
+        stage('Check') {
+            steps {
+                sh 'curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://host.docker.internal:8081/hello'
             }
         }
     }
