@@ -1,8 +1,8 @@
 pipeline {
     agent any
 	
-	triggers {
-        pollSCM('H/2 * * * *')
+    triggers {
+        pollSCM('TZ=Asia/Seoul\n0 8,12,17,19 * * *')
     }
 	
     environment {
