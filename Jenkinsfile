@@ -1,6 +1,10 @@
 pipeline {
     agent any
-
+	
+	triggers {
+        pollSCM('H/2 * * * *')
+    }
+	
     environment {
         IMAGE_NAME = 'spring-jenkins-image'
         CONTAINER_NAME = 'spring-jenkins'
