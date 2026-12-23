@@ -2,7 +2,7 @@ pipeline {
     agent any
 	
     triggers {
-        pollSCM('TZ=Asia/Seoul\n0 8,12,17,19 * * *')
+        pollSCM('TZ=Asia/Seoul\n30 8,12,17,19 * * *')
     }
 	
     environment {
@@ -37,7 +37,7 @@ pipeline {
         stage('Deploy') {
             steps {
                 sh 'docker rm -f $CONTAINER_NAME || true'
-                sh 'docker run -d --name $CONTAINER_NAME -p 8081:8080 $IMAGE_NAME:build-$BUILD_NUMBER'
+                sh 'docker run -d --name $CONTAINER_NAME --restart unless-stopped -p 8081:8080 $IMAGE_NAME:build-$BUILD_NUMBER'
             }
         }
 
