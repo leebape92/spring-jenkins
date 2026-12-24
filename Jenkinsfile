@@ -1,10 +1,11 @@
 pipeline {
     agent any
-	
+
     triggers {
-        pollSCM('TZ=Asia/Seoul\n50 8,12,17,19 * * *')
+        pollSCM('H/10 * * * *')
+        cron('TZ=Asia/Seoul\n10 8,12,17,19 * * *')
     }
-	
+
     environment {
         IMAGE_NAME = 'spring-jenkins-image'
         CONTAINER_NAME = 'spring-jenkins'
@@ -29,12 +30,24 @@ pipeline {
         }
 
         stage('Docker Build') {
+            when {
+                anyOf {
+                    triggeredBy 'TimerTrigger'
+                    triggeredBy cause: 'UserIdCause'
+                }
+            }
             steps {
                 sh 'docker build -t $IMAGE_NAME:build-$BUILD_NUMBER .'
             }
         }
 
         stage('Deploy') {
+            when {
+                anyOf {
+                    triggeredBy 'TimerTrigger'
+                    triggeredBy cause: 'UserIdCause'
+                }
+            }
             steps {
                 sh 'docker inspect -f "{{.Config.Image}}" $CONTAINER_NAME > previous-image.txt || true'
                 sh 'docker rm -f $CONTAINER_NAME || true'
@@ -57,7 +70,14 @@ pipeline {
                 }
             }
         }
-		stage('Cleanup') {
+
+        stage('Cleanup') {
+            when {
+                anyOf {
+                    triggeredBy 'TimerTrigger'
+                    triggeredBy cause: 'UserIdCause'
+                }
+            }
             steps {
                 sh '''
                     docker images $IMAGE_NAME --format "{{.Tag}}" \
@@ -69,6 +89,5 @@ pipeline {
                 '''
             }
         }
-
     }
 }
