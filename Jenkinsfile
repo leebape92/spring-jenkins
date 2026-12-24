@@ -1,9 +1,17 @@
 pipeline {
     agent any
+    
+	options {
+        // 동시에 하나만 실행
+        disableConcurrentBuilds()
+    }
 
     triggers {
-        pollSCM('H/10 * * * *')
-        cron('TZ=Asia/Seoul\n10 8,12,17,19 * * *')
+		// 5분마다 커밋 확인, 있으면 빌드와 테스트
+        pollSCM('H/5 * * * *')
+        
+        // 매시 정각과 30분에 배포 테스트용
+        cron('TZ=Asia/Seoul\n0,30 * * * *')
     }
 
     environment {
@@ -68,6 +76,11 @@ pipeline {
                         echo "Rollback: $PREVIOUS_IMAGE"
                     '''
                 }
+				success {
+                    mail to: env.NOTIFY_EMAIL,
+                         subject: "[Jenkins] 배포 완료: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                         body: "배포가 완료됐습니다.\n확인: http://localhost:8081/hello"
+                }
             }
         }
 
@@ -91,12 +104,20 @@ pipeline {
         }
     }
 
-    // 빌드가 실패하면 메일 보내기
+    // 메일기능
     post {
+		// 빌드가 실패하면 메일 보내기
         failure {
             mail to: env.NOTIFY_EMAIL,
                  subject: "[Jenkins] 빌드 실패: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                  body: "빌드가 실패했습니다.\n확인: ${env.BUILD_URL}console"
+        }
+        
+        // 직전 빌드가 실패했고 이번에 성공했을 때
+		fixed {
+            mail to: env.NOTIFY_EMAIL,
+                 subject: "[Jenkins] 빌드 복구: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: "빌드가 다시 성공했습니다.\n확인: ${env.BUILD_URL}console"
         }
     }
 }
