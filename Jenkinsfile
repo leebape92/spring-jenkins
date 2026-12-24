@@ -36,15 +36,27 @@ pipeline {
 
         stage('Deploy') {
             steps {
+                sh 'docker inspect -f "{{.Config.Image}}" $CONTAINER_NAME > previous-image.txt || true'
                 sh 'docker rm -f $CONTAINER_NAME || true'
                 sh 'docker run -d --name $CONTAINER_NAME --restart unless-stopped -p 8081:8080 $IMAGE_NAME:build-$BUILD_NUMBER'
+                sh 'curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://host.docker.internal:8081/hello'
+            }
+            post {
+                failure {
+                    sh '''
+                        PREVIOUS_IMAGE=$(cat previous-image.txt)
+                        if [ -z "$PREVIOUS_IMAGE" ]; then
+                            echo "No previous version"
+                            exit 0
+                        fi
+                        docker logs --tail 50 $CONTAINER_NAME || true
+                        docker rm -f $CONTAINER_NAME || true
+                        docker run -d --name $CONTAINER_NAME --restart unless-stopped -p 8081:8080 $PREVIOUS_IMAGE
+                        echo "Rollback: $PREVIOUS_IMAGE"
+                    '''
+                }
             }
         }
 
-        stage('Check') {
-            steps {
-                sh 'curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://host.docker.internal:8081/hello'
-            }
-        }
     }
 }
