@@ -7,6 +7,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class HelloController {
     @GetMapping("/hello")
     public String hello() {
-        return "hello 12시 10분 배포"
+        return "빌드실패 이후 수정";
     }
 }
