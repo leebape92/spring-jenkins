@@ -57,6 +57,18 @@ pipeline {
                 }
             }
         }
+		stage('Cleanup') {
+            steps {
+                sh '''
+                    docker images $IMAGE_NAME --format "{{.Tag}}" \
+                        | grep "^build-" \
+                        | sort -t- -k2 -nr \
+                        | tail -n +6 \
+                        | sed "s/^/$IMAGE_NAME:/" \
+                        | xargs -r docker rmi || true
+                '''
+            }
+        }
 
     }
 }
