@@ -90,4 +90,13 @@ pipeline {
             }
         }
     }
+
+    // 빌드가 실패하면 메일 보내기
+    post {
+        failure {
+            mail to: env.NOTIFY_EMAIL,
+                 subject: "[Jenkins] 빌드 실패: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                 body: "빌드가 실패했습니다.\n확인: ${env.BUILD_URL}console"
+        }
+    }
 }
