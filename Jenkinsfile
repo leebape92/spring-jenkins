@@ -124,14 +124,6 @@ pipeline {
 
     // 메일기능
     post {
-        success {
-            mail to: env.NOTIFY_EMAIL,
-                 subject: "[Jenkins] 배포 완료: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                 body: "배포가 완료됐습니다.\n확인: http://localhost:8081/hello"
-        }
-    }
-    // 메일기능
-    post {
 		// 빌드가 실패하면 메일 보내기
         failure {
             mail to: env.NOTIFY_EMAIL,
