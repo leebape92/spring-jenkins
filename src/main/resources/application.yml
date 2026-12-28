@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: spring-jenkins
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/leebape92
+    username: leebape
+    password: leebape123
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false

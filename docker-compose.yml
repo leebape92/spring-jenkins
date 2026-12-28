@@ -1,0 +1,25 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: spring-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root1234
+      MYSQL_DATABASE: leebape92
+      MYSQL_USER: leebape
+      MYSQL_PASSWORD: leebape123
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - spring-network
+
+volumes:
+  mysql_data:
+    name: spring_mysql_data
+
+networks:
+  spring-network:
+    external: true

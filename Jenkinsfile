@@ -73,8 +73,9 @@ pipeline {
 
                     # 2. 새 버전을 옆에 실행하기
                     docker rm -f $NEXT || true
-                    docker run -d --name $NEXT --restart unless-stopped --network $NETWORK_NAME $IMAGE_NAME:build-$BUILD_NUMBER
-
+					docker run -d --name $NEXT --restart unless-stopped --network $NETWORK_NAME -e 
+					DB_HOST=spring-mysql -e DB_PORT=3306 $IMAGE_NAME:build-$BUILD_NUMBER
+					
                     # 3. 새 버전이 응답하지 않으면 지우고 중단하기
                     if ! docker exec $NGINX_NAME curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://$NEXT:8080/hello; then
                         docker logs --tail 50 $NEXT || true
