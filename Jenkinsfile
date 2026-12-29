@@ -93,13 +93,14 @@ pipeline {
                     docker rm -f $ACTIVE || true
                 '''
             }
-            post {
-                success {
-                    mail to: env.NOTIFY_EMAIL,
-                         subject: "[Jenkins] 배포 완료: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                         body: "배포가 완료됐습니다.\n확인: http://localhost:8081/hello"
-                }
-            }
+            // 배포성공 메일 기능
+//            post {
+//                success {
+//                    mail to: env.NOTIFY_EMAIL,
+//                         subject: "[Jenkins] 배포 완료: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+//                         body: "배포가 완료됐습니다.\n확인: http://localhost:8081/hello"
+//                }
+//            }
         }
 
         stage('Cleanup') {
@@ -122,7 +123,7 @@ pipeline {
         }
     }
 
-    // 메일기능
+    // 빌드관련 메일기능
     post {
 		// 빌드가 실패하면 메일 보내기
         failure {
@@ -137,13 +138,7 @@ pipeline {
                  subject: "[Jenkins] 빌드 복구: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                  body: "빌드가 다시 성공했습니다.\n확인: ${env.BUILD_URL}console"
         }
-        
-//        // 배포성공
-//        success {
-//            mail to: env.NOTIFY_EMAIL,
-//                 subject: "[Jenkins] 배포 완료: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-//                 body: "배포가 완료됐습니다.\n확인: http://localhost:8081/hello"
-//        }
+
     }
     
 }
