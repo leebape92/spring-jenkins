@@ -2,6 +2,20 @@
 
 로컬 PC 한 대에서 Spring Boot 앱을 Docker와 Jenkins로 자동 빌드, 테스트, 배포하는 실습 프로젝트입니다.
 
+## 사용 기술
+
+| 항목 | 버전 |
+|---|---|
+| Spring Boot | 4.1.4 (Web MVC, Data JPA) |
+| Java | 21 |
+| Gradle | 9.9.4 (Wrapper) |
+| Jenkins | `jenkins/jenkins:lts-jdk21` |
+| Nginx | `nginx:stable-alpine` |
+| MySQL | `mysql:8.4` |
+| 테스트용 DB | H2 (메모리) |
+
+## 주요 기능
+
 - push하면 5분 안에 자동으로 빌드와 테스트
 - 정해진 시간 또는 지금 빌드를 눌렀을 때 배포
 - Nginx를 이용한 블루-그린 무중단 배포
@@ -40,18 +54,6 @@
 | 배포된 앱 | http://localhost:8081 | Docker 컨테이너 `spring-nginx`가 받아 `spring-jenkins-blue` 또는 `green`으로 전달 |
 | 개발 중 확인 | http://localhost:9091 | IDE나 Gradle로 직접 실행 |
 | MySQL | localhost:3307 | Docker 컨테이너 `spring-mysql` (컨테이너끼리는 `spring-mysql:3306`) |
-
-## 사용 기술
-
-| 항목 | 버전 |
-|---|---|
-| Spring Boot | 4.1.4 (Web MVC, Data JPA) |
-| Java | 21 |
-| Gradle | 9.9.4 (Wrapper) |
-| Jenkins | `jenkins/jenkins:lts-jdk21` |
-| Nginx | `nginx:stable-alpine` |
-| MySQL | `mysql:8.4` |
-| 테스트용 DB | H2 (메모리) |
 
 ## 파이프라인
 
