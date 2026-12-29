@@ -1,6 +1,8 @@
 # spring-jenkins
 
-로컬 PC 한 대에서 Spring Boot 앱을 Docker와 Jenkins로 자동 빌드, 테스트, 배포하는 실습 프로젝트입니다.
+프로젝트에서 자동 빌드를 사용하고 Docker 환경에서 컨테이너를 띄워 연결했던 경험을 바탕으로 만들게 되었습니다.
+
+로컬 PC 한 대에서 Spring Boot 앱의 빌드, 테스트, 배포를 Docker와 Jenkins로 자동화했습니다.
 
 ## 사용 기술
 
